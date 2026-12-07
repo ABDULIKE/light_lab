@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080d1a">
+<title>LIGHT LAB — Лабораторная работа · Волновая оптика</title>
+<style>
+:root{
+  --bg:#080d1a;
+  --panel:#111a2e;
+  --panel-2:#0d1526;
+  --line:#2b3c5c;
+  --t:#f4f7ff;
+  --m:#9fb0cc;
+  --lime:#d9ff65;
+  --cyan:#73e3ed;
+  --pink:#ff83b5;
+  --amber:#fbbf24;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 82% -8%, rgba(45, 76, 138, 0.45), transparent 42%),
+    radial-gradient(circle at 12% 20%, rgba(115, 227, 237, 0.08), transparent 36%),
+    var(--bg);
+  color:var(--t);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(1040px,calc(100% - 28px));margin:auto}
+
+header{
+  height:66px;
+  border-bottom:1px solid rgba(255,255,255,.09);
+  display:flex;
+  align-items:center;
+  backdrop-filter:blur(8px);
+}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:900;letter-spacing:.08em;display:flex;align-items:center}
+.logo i{
+  font-style:normal;
+  background:var(--lime);
+  color:#0c1324;
+  border-radius:10px;
+  padding:6px 9px;
+  margin-right:9px;
+  box-shadow:0 0 18px rgba(217,255,101,.35);
+}
+.nav small{color:var(--m);font-size:11px;letter-spacing:.14em;text-align:right}
+
+.hero{text-align:center;padding:38px 0 22px}
+.eyebrow{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:.2em}
+.hero h1{font-size:clamp(36px,8vw,70px);line-height:.94;letter-spacing:-.05em;margin:14px 0}
+.hero h1 span{color:var(--lime)}
+.hero p{color:var(--m);max-width:650px;margin:auto;line-height:1.6;font-size:15px}
+.orb{
+  width:74px;height:74px;margin:22px auto 4px;border-radius:50%;
+  background:conic-gradient(#ff7b8a,#ffd56d,#d9ff65,#73e3ed,#8d8bff,#ff7b8a);
+  box-shadow:0 0 55px rgba(155,233,231,.4);
+  position:relative;animation:spin 14s linear infinite;
+}
+.orb:after{content:"";position:absolute;inset:11px;border-radius:50%;background:#0c1426}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+main{padding-bottom:54px}
+.panel{
+  background:linear-gradient(155deg,#15223b,#0e1628);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.38);
+}
+.lobby,.game{max-width:860px;margin:auto}
+.panel h2{margin:0 0 8px;font-size:24px;letter-spacing:-.03em}
+.muted{color:var(--m);font-size:13px;line-height:1.6}
+
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.mode{
+  background:#192742;border:1px solid #374b70;border-radius:16px;
+  padding:18px;text-align:left;color:var(--t);transition:border-color .2s,transform .15s;
+}
+button.mode:hover{border-color:var(--lime);transform:translateY(-1px)}
+.mode .emoji{font-size:26px}
+.mode b{display:block;margin:8px 0 4px;font-size:15px}
+.mode span{display:block;color:var(--m);font-size:12px;line-height:1.5}
+.inputrow{display:flex;gap:8px;margin-top:14px}
+.input{
+  min-width:0;flex:1;background:#0a1222;border:1px solid #374b70;
+  border-radius:12px;padding:12px 13px;color:#fff;letter-spacing:.14em;text-transform:uppercase;
+}
+.input:focus{outline:none;border-color:var(--cyan)}
+.primary{
+  background:var(--lime);color:#0f1729;border:0;border-radius:12px;
+  padding:12px 18px;font-weight:800;transition:opacity .2s,transform .1s;
+}
+.primary:hover:not(:disabled){transform:translateY(-1px)}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.secondary{
+  background:#1b2944;color:var(--t);border:1px solid #384c70;border-radius:12px;
+  padding:10px 14px;font-size:12px;font-weight:700;
+}
+.secondary:hover{border-color:var(--cyan)}
+
+.status{margin-top:16px;color:var(--m);font-size:12px;display:flex;align-items:center}
+.dot{display:inline-block;width:8px;height:8px;background:#8994a9;border-radius:50%;margin-right:8px;flex-shrink:0}
+.dot.on{background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.notice{
+  margin-top:14px;padding:12px 14px;background:#0b1426;
+  border:1px solid #273857;border-radius:12px;color:#a8b8d0;font-size:12px;line-height:1.55;
+}
+
+.game{display:none}
+.game-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.pill{
+  background:#18253f;border:1px solid #344769;padding:8px 14px;
+  border-radius:30px;font-size:11px;color:var(--m);letter-spacing:.04em;
+}
+.pill b{color:var(--lime);letter-spacing:.14em;font-size:12px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.player{
+  padding:12px 14px;border-radius:15px;background:#121d32;border:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;
+}
+.avatar{width:36px;height:36px;border-radius:11px;background:#253657;display:grid;place-items:center;font-size:18px}
+.player b{font-size:13px;display:block}
+.player small{font-size:11px;color:var(--m)}
+.score{margin-left:auto;color:var(--lime);font-weight:900;font-size:13px;white-space:nowrap}
+
+.level-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{
+  background:#131f36;border:1px solid #2d3f61;color:var(--m);
+  border-radius:10px;padding:7px 11px;font-size:11px;font-weight:700;
+}
+.tab.active{background:#203254;border-color:var(--lime);color:var(--t)}
+.tab.done{border-color:#3b7a57;color:#a7f3d0}
+
+.progress{height:6px;background:#22304a;border-radius:8px;overflow:hidden;margin-bottom:18px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--cyan));transition:width .35s ease}
+
+.level{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:.16em}
+.panel h2#title{font-size:clamp(21px,4vw,29px);line-height:1.15;margin:8px 0 12px}
+
+.theory-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:12px}
+.card-info{
+  padding:12px 14px;border-radius:13px;background:#0b1324;border:1px solid #263654;
+  font-size:12.5px;line-height:1.58;color:#c8d4e8;
+}
+.card-info b.cap{display:block;color:var(--cyan);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.formula{
+  display:inline-block;font-family:"Courier New",monospace;background:#060a12;
+  padding:3px 8px;border-radius:6px;color:var(--amber);font-size:12.5px;font-weight:700;margin-top:4px;
+}
+
+.task{
+  font-size:13px;line-height:1.6;color:#d6e0f0;padding:12px 14px;
+  border-radius:13px;background:#101b30;border:1px solid #2f4366;
+}
+.stage{margin:14px 0 8px}
+canvas{
+  width:100%;aspect-ratio:820/290;height:auto;display:block;
+  border-radius:18px;border:1px solid #334669;
+  background:radial-gradient(circle at 50% 42%,#15233e,#070c17 78%);
+  box-shadow:inset 0 0 36px rgba(0,0,0,.65);
+}
+.readout{
+  text-align:center;font-size:13px;color:var(--lime);font-weight:700;
+  margin-top:9px;min-height:20px;letter-spacing:.02em;
+}
+
+.ctl{
+  margin-top:11px;padding:14px;border-radius:14px;background:#0b1324;
+  border:1px solid #263654;border-left:4px solid var(--pink);opacity:.86;
+}
+.ctl.mine{border-left-color:var(--cyan);opacity:1;background:#0d172b}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;margin-bottom:8px}
+.ctl .val{color:var(--lime);white-space:nowrap}
+.ctl input[type=range]{width:100%;height:30px;accent-color:var(--lime);cursor:pointer}
+.ctl input[type=range]:disabled{cursor:not-allowed;accent-color:#64718c}
+.secret{font-size:12px;line-height:1.5;color:var(--amber);margin-top:6px}
+
+.explain{
+  margin-top:14px;padding:14px;border-radius:14px;
+  background:linear-gradient(145deg,#152a36,#11202c);
+  border:1px solid #3c6e68;color:#d5e6ed;font-size:12.5px;line-height:1.6;
+}
+.explain b{color:var(--lime)}
+.life-tag{
+  display:inline-block;margin-top:8px;padding:6px 10px;border-radius:9px;
+  background:rgba(115,227,237,.1);border:1px solid rgba(115,227,237,.28);
+  color:#bae6fd;font-size:12px;
+}
+
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px}
+.hidden{display:none!important}
+.footer{text-align:center;color:#6d7d99;font-size:11px;padding:20px 0 36px}
+
+@media(max-width:700px){
+  .hero{padding-top:28px}
+  .modes,.theory-grid{grid-template-columns:1fr}
+  .players{gap:8px}
+  .player{padding:10px}
+  .panel{padding:16px}
+  .actions{flex-direction:column;align-items:stretch}
+  .actions .primary{width:100%}
+  .inputrow{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo"><i>✦</i>LIGHT LAB</div>
+    <small>11 КЛАСС · ВОЛНОВАЯ ОПТИКА</small>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="eyebrow">ИНТЕРАКТИВНАЯ ЛАБОРАТОРНАЯ РАБОТА</div>
+    <h1>ВОЛНОВЫЕ СВОЙСТВА<br><span>СВЕТА ВДВОЁМ.</span></h1>
+    <p>Исследуйте дисперсию, поляризацию, интерференцию, дифракцию и реальное применение оптики. Настраивайте установку вдвоём в реальном времени.</p>
+    <div class="orb"></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="panel lobby" id="lobby">
+    <h2>Подключение к лаборатории</h2>
+    <p class="muted">Один участник создаёт комнату и передаёт код напарнику (например, с ноутбука на телефон). Также можно пройти установку в соло-режиме для демонстрации.</p>
+    <div class="modes">
+      <button class="mode" id="createBtn">
+        <span class="emoji">⚡</span>
+        <b>Создать комнату</b>
+        <span>Ты — Игрок 1 (хост). Появится 6-значный код для напарника.</span>
+      </button>
+      <div class="mode">
+        <span class="emoji">🔗</span>
+        <b>Присоединиться по коду</b>
+        <span>Введи код комнаты от напарника — ты будешь Игроком 2.</span>
+        <div class="inputrow">
+          <input class="input" id="roomInput" maxlength="6" placeholder="КОД" autocomplete="off">
+          <button class="primary" id="joinBtn">Войти</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div class="status" style="margin-top:0"><span class="dot" id="dot"></span><span id="status">Ожидание подключения</span></div>
+      <button class="secondary" id="soloBtn">Демо-режим (без второго устройства)</button>
+    </div>
+    <div class="notice">Для работы в разных сетях (Wi-Fi + мобильный интернет) настроены STUN/TURN-серверы. Откройте страницу на обоих устройствах по одной ссылке.</div>
+  </section>
+
+  <section class="game" id="game">
+    <div class="game-top">
+      <div class="pill">КОМНАТА: <b id="roomLabel">------</b></div>
+      <div class="pill" id="connection">● ОЖИДАНИЕ ИГРОКА</div>
+    </div>
+
+    <div class="players">
+      <div class="player">
+        <div class="avatar">🧑‍🔬</div>
+        <div><b id="hostName">Игрок 1</b><small id="hostState">В лаборатории</small></div>
+        <div class="score" id="hostScore">—</div>
+      </div>
+      <div class="player">
+        <div class="avatar">👩‍🔬</div>
+        <div><b id="guestName">Игрок 2</b><small id="guestState">Подключается…</small></div>
+        <div class="score" id="guestScore">—</div>
+      </div>
+    </div>
+
+    <div class="level-tabs" id="levelTabs"></div>
+    <div class="progress"><span id="bar"></span></div>
+
+    <div class="panel">
+      <div class="level" id="levelBadge">УРОВЕНЬ 1 / 5</div>
+      <h2 id="title">…</h2>
+
+      <div class="theory-grid">
+        <div class="card-info">
+          <b class="cap">Принцип действия</b>
+          <span id="principle"></span>
+        </div>
+        <div class="card-info">
+          <b class="cap">Формула и определение</b>
+          <div id="defText"></div>
+          <div class="formula" id="formulaBox"></div>
+        </div>
+      </div>
+
+      <div class="task" id="task"></div>
+
+      <div class="stage">
+        <canvas id="cv" width="820" height="290"></canvas>
+        <div class="readout" id="readout"></div>
+      </div>
+
+      <div class="ctl" id="box0">
+        <label><span id="name0">Прибор 1</span><span class="val" id="val0">0</span></label>
+        <input type="range" id="s0">
+        <div class="secret" id="hint0"></div>
+      </div>
+
+      <div class="ctl" id="box1">
+        <label><span id="name1">Прибор 2</span><span class="val" id="val1">0</span></label>
+        <input type="range" id="s1">
+        <div class="secret" id="hint1"></div>
+      </div>
+
+      <div class="explain hidden" id="explain"></div>
+
+      <div class="actions">
+        <span class="muted" id="hint">Согласуйте параметры и настройте установку вместе.</span>
+        <button class="primary hidden" id="next">Следующий уровень ↗</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="footer">LIGHT LAB · Интерактивная лабораторная работа по физике · 11 класс</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function setStatus(s, on = false) {
+  $("status").textContent = s;
+  $("dot").className = "dot" + (on ? " on" : "");
+}
+function netMsg(s, on = false) {
+  setStatus(s, on);
+  if (!connected && $("game").style.display === "block") {
+    $("connection").textContent = "● " + s.toUpperCase().slice(0, 42);
+  }
+}
+
+const L_FIRST = 0.65;
+const SCREEN_L = 400;
+const target4 = d => SCREEN_L * Math.tan(Math.asin(L_FIRST / d));
+
+const levels = [
+  {
+    title: "1. Дисперсия света (призма и спектр)",
+    principle: "Белый свет состоит из волн разной длины. В стекле скорость распространения света зависит от частоты, поэтому лучи разных цветов преломляются под разными углами и раскладываются в непрерывный спектр.",
+    def: "Дисперсия — зависимость показателя преломления среды n от длины волны λ (или частоты ν) света.",
+    formula: "n = c / v(λ)  ·  n_фиол > n_красн",
+    task: "Поворачивайте оптический элемент / выделяйте длину волны в призме (Игрок 1) и подведите узкополосный светофильтр приёмника (Игрок 2) так, чтобы выделить <b>зелёную линию спектра (~530 нм)</b>.",
+    n: ["Призма: выделяемая длина волны λ₁", "Светофильтр приёмника λ₂"],
+    min: [400, 400], max: [700, 700], init: [435, 650], step: [1, 1], unit: [" нм", " нм"],
+    hint: [
+      "🎯 Детектор настроен на зелёный участок спектра (≈ 530 нм). Плавно ведите ползунок — увидите непрерывный переход цветов радуги!",
+      "🎯 Подведите фильтр точно под луч напарника (разница ≤ 12 нм), чтобы открыть канал на фотодетектор."
+    ],
+    check: (a, b) => Math.abs(a - 530) <= 12 && Math.abs(b - 530) <= 12,
+    readout: (a, b) => "Выделенный луч: " + a + " нм · Полоса фильтра: " + b + " нм",
+    why: "Фиолетовые волны (≈400 нм) преломляются сильнее всего, а красные (≈700 нм) — слабее. При плавном изменении угла/длины волны цвет на выходе непрерывно перетекает по всему видимому спектру.",
+    life: "Применение в жизни и на производстве: спектральный анализ сплавов в металлургии, астрофизические спектрографы для определения состава звёзд, радуга после дождя."
+  },
+  {
+    title: "2. Поляризация света (закон Малюса)",
+    principle: "Свет — поперечная электромагнитная волна. Первый поляроид выделяет колебания электрического вектора только в одной плоскости, а второй (анализатор) пропускает проекцию этих колебаний.",
+    def: "Поляризация — выделение колебаний световой волны определённого направления. Интенсивность после анализатора задаётся законом Малюса.",
+    formula: "I = I₀ · cos²(α₁ − α₂)",
+    task: "Установите угол поляризатора α₁ (Игрок 1) и угол анализатора α₂ (Игрок 2) так, чтобы на выходе получить ровно <b>50%</b> интенсивности исходного пучка.",
+    n: ["Ось поляризатора α₁", "Ось анализатора α₂"],
+    min: [0, 0], max: [180, 180], init: [15, 15], step: [1, 1], unit: ["°", "°"],
+    hint: [
+      "💡 Выберите любой угол α₁ (например, 30°) и назовите его напарнику.",
+      "💡 Поставьте α₂ так, чтобы разница |α₁ − α₂| составляла 45° (так как cos²45° = 0,5)."
+    ],
+    check: (a, b) => {
+      const d = Math.abs(a - b);
+      return Math.abs(d - 45) <= 3 || Math.abs(d - 135) <= 3;
+    },
+    readout: (a, b) => {
+      const pct = Math.round(Math.pow(Math.cos((a - b) * Math.PI / 180), 2) * 100);
+      return "Разность углов: " + Math.abs(a - b) + "° · Яркость на выходе: " + pct + "% (цель: 50%)";
+    },
+    why: "При скрещивании поляроидов под 90° свет гасится полностью (0%), при параллельных осях проходит 100%, а при разности углов 45° интенсивность снижается ровно вдвое.",
+    life: "Применение в жизни и на производстве: ЖК-экраны смартфонов и мониторов, антибликовые водительские очки, поляризационные фильтры в фотографии, контроль внутренних напряжений в стекле и пластике."
+  },
+  {
+    title: "3. Интерференция волн (сложение фаз)",
+    principle: "При наложении двух когерентных световых волн их напряжённости складываются. В зависимости от разности фаз волны либо взаимно усиливают друг друга (максимум), либо гасят (минимум).",
+    def: "Интерференция — перераспределение интенсивности света в пространстве при наложении когерентных волн.",
+    formula: "Δd = k·λ (макс.)  ·  Δd = (2k+1)·λ/2 (мин.)",
+    task: "Согласуйте начальные фазы двух когерентных лазерных пучков так, чтобы получить устойчивый <b>интерференционный максимум</b> (сдвиг фаз ≤ 10°).",
+    n: ["Фаза пучка А (φ₁)", "Фаза пучка Б (φ₂)"],
+    min: [0, 0], max: [360, 360], init: [35, 215], step: [1, 1], unit: ["°", "°"],
+    hint: [
+      "🌊 Сейчас пучки в противофазе (180°) и гасят друг друга. Назовите свою фазу напарнику.",
+      "🌊 Подстройте свою фазу под фазу напарника (разница ≤ 10°), чтобы амплитуда удвоилась."
+    ],
+    check: (a, b) => {
+      const d = Math.abs(a - b) % 360;
+      return d <= 10 || d >= 350;
+    },
+    readout: (a, b) => {
+      const d = Math.abs(a - b) % 360;
+      const dd = Math.min(d, 360 - d);
+      return "Сдвиг фаз Δφ: " + dd + "° · Результирующая амплитуда: ×" + (2 * Math.cos(dd * Math.PI / 360)).toFixed(2);
+    },
+    why: "Когда гребни волн совпадают по фазе, энергия концентрируется в максимуме. При сдвиге на полпериода (180°) колебания взаимно уничтожаются.",
+    life: "Применение в жизни и на производстве: просветляющее покрытие объективов камер и очков, лазерные интерферометры для сверхточных измерений в машиностроении, проверка качества полировки оптических линз."
+  },
+  {
+    title: "4. Дифракция света (дифракционная решётка)",
+    principle: "Огибая узкие щели решётки, световые волны интерферируют между собой. Главные максимумы возникают только под строго определёнными углами, зависящими от периода решётки d и длины волны λ.",
+    def: "Дифракция — явление огибания волнами препятствий и отклонения света от прямолинейного распространения.",
+    formula: "d · sin φ = k · λ",
+    task: "Лазер (λ = 0,65 мкм) падает на решётку. Игрок 1 устанавливает период решётки <b>d = 4 мкм</b>, а Игрок 2 перемещает фотодатчик вдоль экрана точно в центр дифракционного максимума 1-го порядка.",
+    n: ["Период решётки d", "Координата датчика на экране x"],
+    min: [3, 10], max: [10, 90], init: [8, 22], step: [1, 1], unit: [" мкм", " мм"],
+    hint: [
+      "📐 Установите период d = 4 мкм. Обратите внимание, как при уменьшении d увеличивается угол отклонения луча!",
+      "📐 Узнайте период d у Игрока 1 и подведите датчик на экране в точку 1-го максимума (≈ 66 мм при d = 4 мкм)."
+    ],
+    check: (a, b) => a === 4 && Math.abs(b - target4(4)) <= 3,
+    readout: (a, b) => "d = " + a + " мкм → максимум 1-го порядка на " + target4(a).toFixed(0) + " мм · датчик: " + b + " мм",
+    why: "Чем меньше период решётки d, тем больше угол отклонения φ (sin φ = λ/d) и тем дальше от центрального нулевого максимума смещаются боковые максимумы.",
+    life: "Применение в жизни и на производстве: дифракционные спектрометры в химических лабораториях, защитные голограммы на банкнотах и документах, считывание оптических дисков, рентгеноструктурный анализ кристаллов."
+  },
+  {
+    title: "5. Практика и производство: оптический контроль и связь",
+    principle: "В реальной технике волновые свойства объединяют: в волоконно-оптической связи (WDM) по одному волокну передают несколько длин волн, а в лабораториях тонкие плёнки (просветление оптики) рассчитывают по условию минимума отражения.",
+    def: "Просветление оптики и спектральное уплотнение: толщина плёнки h подбирается так, чтобы отражённые волны гасили друг друга (Δd = λ/2), а полезный сигнал нужной длины волны проходил без потерь.",
+    formula: "2 · n_пл · h = λ / 2  (минимум отражения)",
+    task: "Инженерная задача: настройте толщину просветляющего покрытия линзы (Игрок 1) под рабочий лазер <b>550 нм</b> (h ≈ 100 нм при n = 1,38) и согласуйте длину волны приёмного канала (Игрок 2), чтобы погасить паразитный блик и передать 100% сигнала.",
+    n: ["Толщина покрытия линзы h", "Рабочая длина волны канала λ"],
+    min: [60, 450], max: [150, 650], init: [70, 620], step: [1, 1], unit: [" нм", " нм"],
+    hint: [
+      "🏭 Для длины волны 550 нм оптимальная толщина просветляющей плёнки h = 100 нм (блик исчезает!). Скажите это напарнику.",
+      "🏭 Установите длину волны приёмного канала λ = 550 нм, чтобы она совпала с окном просветления линзы."
+    ],
+    check: (a, b) => Math.abs(a - 100) <= 3 && Math.abs(b - 550) <= 8,
+    readout: (a, b) => {
+      const idealH = b / (4 * 1.38);
+      const refl = Math.min(100, Math.round(Math.pow(Math.sin(((a - idealH) / idealH) * (Math.PI / 2)), 2) * 100));
+      return "Отражение (блик): " + refl + "% · Прохождение сигнала: " + (100 - refl) + "% (λ = " + b + " нм)";
+    },
+    why: "При толщине плёнки h = λ/(4n) волны, отражённые от верхней и нижней границ покрытия, сдвинуты на полволны и гасят друг друга. Почти вся энергия света проходит внутрь прибора.",
+    life: "Применение на производстве: многослойное просветление объективов и телескопов, оптоволоконные магистрали интернета (DWDM), солнечные батареи с антиотражающим слоем."
+  }
+];
+
+// ---------- состояние ----------
+let peer = null, conn = null, role = null, room = "";
+let me = 0; // 0 — хост (Игрок 1), 1 — гость (Игрок 2)
+let lvl = 0, v = [0, 0], solved = false, connected = false, soloMode = false;
+let completedLevels = new Set();
+
+function send(msg) {
+  if (conn && conn.open) conn.send(msg);
+}
+
+function renderTabs() {
+  const box = $("levelTabs");
+  box.innerHTML = "";
+  const shortNames = ["1. Дисперсия", "2. Поляризация", "3. Интерференция", "4. Дифракция", "5. Производство"];
+  shortNames.forEach((label, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "tab" + (idx === lvl ? " active" : "") + (completedLevels.has(idx) ? " done" : "");
+    btn.textContent = (completedLevels.has(idx) ? "✓ " : "") + label;
+    btn.onclick = () => {
+      if (soloMode || me === 0) {
+        initLevel(idx);
+        send({ type: "level", idx });
+      }
+    };
+    if (!soloMode && me !== 0) {
+      btn.title = "Переключать уровни может Игрок 1";
+    }
+    box.appendChild(btn);
+  });
+}
+
+function initLevel(idx) {
+  lvl = idx;
+  const L = levels[idx];
+  v = [L.init[0], L.init[1]];
+  for (let i = 0; i < 2; i++) {
+    const s = $("s" + i);
+    s.min = L.min[i];
+    s.max = L.max[i];
+    s.step = L.step[i];
+    s.value = v[i];
+    const canControl = soloMode || (i === me);
+    s.disabled = !canControl;
+    $("box" + i).classList.toggle("mine", canControl);
+    $("name" + i).textContent = (i === 0 ? "💻 Прибор 1 · " : "📱 Прибор 2 · ") + L.n[i] + (!soloMode && i === me ? " (ты)" : "");
+    $("hint" + i).textContent = canControl ? L.hint[i] : "🔒 Подсказка видна только напарнику — спросите у него!";
+  }
+  $("levelBadge").textContent = "ЭКСПЕРИМЕНТ " + (idx + 1) + " ИЗ " + levels.length;
+  $("title").textContent = L.title;
+  $("principle").textContent = L.principle;
+  $("defText").textContent = L.def;
+  $("formulaBox").textContent = L.formula;
+  $("task").innerHTML = L.task;
+  renderTabs();
+  render();
+}
+
+function render() {
+  const L = levels[lvl];
+  for (let i = 0; i < 2; i++) {
+    $("s" + i).value = v[i];
+    $("val" + i).textContent = v[i] + L.unit[i];
+  }
+  $("hostScore").textContent = v[0] + L.unit[0];
+  $("guestScore").textContent = (connected || soloMode) ? (v[1] + L.unit[1]) : "—";
+  $("readout").textContent = L.readout(v[0], v[1]);
+
+  solved = L.check(v[0], v[1]);
+  if (solved && !completedLevels.has(lvl)) {
+    completedLevels.add(lvl);
+    renderTabs();
+  }
+
+  $("explain").classList.toggle("hidden", !solved);
+  $("explain").innerHTML = solved
+    ? `<b>✅ Физическое условие выполнено!</b> ${L.why}<div class="life-tag">🏭 ${L.life}</div>`
+    : "";
+
+  const last = lvl === levels.length - 1;
+  $("next").textContent = last ? "🎉 Лабораторная пройдена! В начало" : "Следующий эксперимент ↗";
+  $("next").classList.toggle("hidden", !(solved && (soloMode || me === 0)));
+
+  $("hint").textContent = solved
+    ? ((soloMode || me === 0) ? "Отлично! Можно переходить к следующему опыту." : "Отлично! Игрок 1 может переключить следующий опыт.")
+    : ((connected || soloMode) ? "Плавно меняйте параметры и наблюдайте за изменением волны и спектра." : "Ждём подключения напарника по коду комнаты…");
+
+  $("bar").style.width = ((completedLevels.size / levels.length) * 100) + "%";
+}
+
+function handleInput(idx) {
+  if (!soloMode && idx !== me) return;
+  v[idx] = Number($("s" + idx).value);
+  send({ type: "val", lv: lvl, who: idx, v: v[idx] });
+  render();
+}
+$("s0").oninput = () => handleInput(0);
+$("s1").oninput = () => handleInput(1);
+
+$("next").onclick = () => {
+  if ((!soloMode && me !== 0) || !solved) return;
+  const nxt = (lvl + 1) % levels.length;
+  initLevel(nxt);
+  send({ type: "level", idx: nxt });
+};
+
+// ---------- сеть ----------
+const OR = { username: "openrelayproject", credential: "openrelayproject" };
+const PEER_OPTS = {
+  debug: 1,
+  config: {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:global.stun.twilio.com:3478" },
+      { urls: "turn:openrelay.metered.ca:80", ...OR },
+      { urls: "turn:openrelay.metered.ca:443", ...OR },
+      { urls: "turn:openrelay.metered.ca:443?transport=tcp", ...OR }
+    ]
+  }
+};
+
+function showGame() {
+  $("lobby").classList.add("hidden");
+  $("hero").style.padding = "22px 0 12px";
+  $("game").style.display = "block";
+  $("roomLabel").textContent = soloMode ? "ДЕМО" : room;
+  $("hostName").textContent = soloMode ? "Игрок 1 · Стенд" : (me === 0 ? "Игрок 1 · Ты" : "Игрок 1 · Напарник");
+  $("guestName").textContent = soloMode ? "Игрок 2 · Стенд" : (me === 1 ? "Игрок 2 · Ты" : "Игрок 2 · Напарник");
+  if (soloMode) {
+    $("connection").textContent = "● ЛОКАЛЬНЫЙ ДЕМО-РЕЖИМ";
+    $("hostState").textContent = "Активен";
+    $("guestState").textContent = "Активен";
+  }
+  initLevel(0);
+}
+
+function wire() {
+  conn.on("open", () => {
+    connected = true;
+    $("connection").textContent = "● ДВА УСТРОЙСТВА В СЕТИ";
+    $("hostState").textContent = "Управляет прибором 1";
+    $("guestState").textContent = "Управляет прибором 2";
+    setStatus("Напарник подключился. Можно начинать работу!", true);
+    if (me === 0) {
+      send({ type: "level", idx: lvl });
+      send({ type: "val", lv: lvl, who: 0, v: v[0] });
+    }
+    render();
+  });
+  conn.on("data", m => {
+    if (!m || typeof m !== "object") return;
+    if (m.type === "level" && me === 1) {
+      const i = Number(m.idx);
+      if (Number.isInteger(i) && i >= 0 && i < levels.length) initLevel(i);
+    } else if (m.type === "val" && m.lv === lvl && (m.who === 0 || m.who === 1) && m.who !== me) {
+      const n = Number(m.v);
+      if (Number.isFinite(n)) {
+        v[m.who] = n;
+        render();
+      }
+    }
+  });
+  conn.on("close", () => {
+    connected = false;
+    $("connection").textContent = "● СВЯЗЬ ПРЕРВАНА";
+    $("guestState").textContent = "Отключился";
+    $("hostState").textContent = "Отключился";
+    render();
+  });
+  conn.on("error", () => netMsg("Ошибка соединения. Проверьте интернет."));
+}
+
+function makeCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let r = "";
+  for (let i = 0; i < 6; i++) r += chars[Math.floor(Math.random() * chars.length)];
+  return r;
+}
+
+function createRoom(attempt = 0) {
+  if (!window.Peer) {
+    setStatus("Не загрузилась сетевая библиотека. Проверьте интернет и обновите страницу.");
+    return;
+  }
+  soloMode = false;
+  role = "host";
+  me = 0;
+  room = makeCode();
+  $("createBtn").disabled = true;
+  setStatus("Создаём комнату…");
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+  peer = new Peer("lightlab-" + room.toLowerCase(), PEER_OPTS);
+  peer.on("open", () => {
+    showGame();
+    $("connection").textContent = "● ОТПРАВЬ КОД НАПАРНИКУ";
+  });
+  peer.on("connection", c => {
+    if (conn && conn.open) { c.close(); return; }
+    conn = c;
+    wire();
+    $("connection").textContent = "● НАПАРНИК ПОДКЛЮЧАЕТСЯ…";
+  });
+  peer.on("disconnected", () => {
+    try { peer.reconnect(); } catch (e) {}
+  });
+  peer.on("error", e => {
+    if (e.type === "unavailable-id" && attempt < 3) {
+      peer.destroy();
+      createRoom(attempt + 1);
+      return;
+    }
+    setStatus("Ошибка: " + e.type + ". Попробуйте ещё раз.");
+    $("createBtn").disabled = false;
+  });
+}
+
+function joinRoom(tries = 0) {
+  if (!window.Peer) {
+    setStatus("Не загрузилась сетевая библиотека. Проверьте интернет и обновите страницу.");
+    return;
+  }
+  const code = $("roomInput").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) {
+    setStatus("Код должен содержать 6 букв или цифр.");
+    return;
+  }
+  soloMode = false;
+  role = "guest";
+  me = 1;
+  room = code;
+  $("joinBtn").disabled = true;
+  setStatus("Подключаемся к серверу…");
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+  peer = new Peer(undefined, PEER_OPTS);
+  let opened = false, gaveUp = false;
+  const fail = msg => {
+    if (opened || gaveUp) return;
+    gaveUp = true;
+    try { peer.destroy(); } catch (e) {}
+    if (tries < 1) {
+      setStatus("Повторная попытка подключения…");
+      setTimeout(() => joinRoom(tries + 1), 600);
+      return;
+    }
+    setStatus(msg);
+    $("joinBtn").disabled = false;
+  };
+  peer.on("open", () => {
+    setStatus("Ищем комнату " + room + "…");
+    conn = peer.connect("lightlab-" + room.toLowerCase(), { reliable: true });
+    conn.on("open", () => {
+      opened = true;
+      showGame();
+    });
+    wire();
+    setTimeout(() => fail("Не удалось соединиться за 12 секунд. Проверьте код и что комната открыта."), 12000);
+  });
+  peer.on("error", e => {
+    if (e.type === "peer-unavailable") fail("Комната не найдена. Проверьте код.");
+    else fail("Не удалось подключиться (" + e.type + "). Проверьте интернет.");
+  });
+}
+
+$("createBtn").onclick = () => createRoom();
+$("joinBtn").onclick = () => joinRoom();
+$("soloBtn").onclick = () => {
+  soloMode = true;
+  me = 0;
+  showGame();
+};
+$("roomInput").oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+$("roomInput").onkeydown = e => { if (e.key === "Enter") joinRoom(); };
+
+// ---------- живая оптическая графика ----------
+const cv = $("cv"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+
+// Непрерывный физический спектр (нм -> [r, g, b]) для плавного перетекания цветов
+const SPECTRUM_STOPS = [
+  [400, [120, 65, 255]],   // фиолетовый
+  [445, [59, 130, 246]],   // синий
+  [490, [34, 211, 238]],   // голубой
+  [530, [34, 197, 94]],    // зелёный
+  [575, [234, 179, 8]],    // жёлтый
+  [610, [249, 115, 22]],   // оранжевый
+  [700, [239, 68, 68]]     // красный
+];
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function smoothSpectrumRgb(wl) {
+  const x = Math.max(400, Math.min(700, Number(wl) || 530));
+  for (let i = 0; i < SPECTRUM_STOPS.length - 1; i++) {
+    const [w0, c0] = SPECTRUM_STOPS[i];
+    const [w1, c1] = SPECTRUM_STOPS[i + 1];
+    if (x >= w0 && x <= w1) {
+      const k = (x - w0) / (w1 - w0 || 1);
+      return [
+        Math.round(lerp(c0[0], c1[0], k)),
+        Math.round(lerp(c0[1], c1[1], k)),
+        Math.round(lerp(c0[2], c1[2], k))
+      ];
+    }
+  }
+  return SPECTRUM_STOPS[SPECTRUM_STOPS.length - 1][1];
+}
+
+function wlColor(wl, alpha = 1) {
+  const [r, g, b] = smoothSpectrumRgb(wl);
+  return alpha >= 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+// Сглаженное визуальное состояние (чтобы лучи и цвета менялись плавно, как живой свет)
+let visA = 435, visB = 650;
+
+function drawGlowBeam(x1, y1, x2, y2, color, coreWidth, glowBlur, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = "round";
+  // Внешнее мягкое рассеяние
+  ctx.strokeStyle = color;
+  ctx.lineWidth = coreWidth * 2.2;
+  ctx.shadowBlur = glowBlur;
+  ctx.shadowColor = color;
+  ctx.globalAlpha = alpha * 0.35;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  // Яркое ядро луча
+  ctx.globalAlpha = alpha;
+  ctx.lineWidth = coreWidth;
+  ctx.shadowBlur = glowBlur * 0.6;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPhotons(x1, y1, x2, y2, color, t, speed = 1, count = 7) {
+  ctx.save();
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = color;
+  for (let i = 0; i < count; i++) {
+    const p = ((t * 0.28 * speed) + i / count) % 1;
+    const px = lerp(x1, x2, p);
+    const py = lerp(y1, y2, p);
+    ctx.globalAlpha = Math.sin(p * Math.PI) * 0.85;
+    ctx.beginPath();
+    ctx.arc(px, py, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const t = performance.now() / 300;
+  const cy = H / 2;
+
+  // Плавная инерция параметров для естественного перетекания света
+  visA = lerp(visA, v[0], 0.14);
+  visB = lerp(visB, v[1], 0.14);
+
+  // Тонкая оптическая сетка на фоне установки
+  ctx.save();
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+  ctx.lineWidth = 1;
+  for (let gx = 40; gx < W; gx += 40) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+  }
+  for (let gy = 36; gy < H; gy += 36) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  }
+  ctx.restore();
+
+  if (lvl === 0) {
+    // --- УРОВЕНЬ 1: ДИСПЕРСИЯ ---
+    // Источник белого света слева
+    drawGlowBeam(36, cy, 226, cy, "#f8fafc", 5, 18, 0.95);
+    drawPhotons(42, cy, 222, cy, "#ffffff", t, 1.1, 6);
+
+    // Стеклянная призма с градиентным переливом
+    ctx.save();
+    const pGrad = ctx.createLinearGradient(175, 48, 305, 235);
+    pGrad.addColorStop(0, "rgba(115, 227, 237, 0.25)");
+    pGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.08)");
+    pGrad.addColorStop(1, "rgba(56, 189, 248, 0.22)");
+    ctx.fillStyle = pGrad;
+    ctx.strokeStyle = "#73e3ed";
+    ctx.lineWidth = 2.2;
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = "rgba(115, 227, 237, 0.35)";
+    ctx.beginPath();
+    ctx.moveTo(240, 46);
+    ctx.lineTo(175, 232);
+    ctx.lineTo(305, 232);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Внутри призмы: плавное расщепление белого в выбранный цвет
+    const beamY = 42 + ((visA - 400) / 300) * 204;
+    const midY = lerp(cy, beamY, 0.32);
+    const activeColor = wlColor(visA, 1);
+
+    const innerGrad = ctx.createLinearGradient(226, cy, 274, midY);
+    innerGrad.addColorStop(0, "#ffffff");
+    innerGrad.addColorStop(1, activeColor);
+    drawGlowBeam(226, cy, 274, midY, innerGrad, 5, 14, 0.95);
+
+    // Непрерывный веер спектра (мягкая радуга на фоне)
+    for (let wl = 400; wl <= 700; wl += 4) {
+      const yEnd = 42 + ((wl - 400) / 300) * 204;
+      const yStart = lerp(cy, yEnd, 0.32);
+      ctx.strokeStyle = wlColor(wl, 0.22);
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(274, yStart);
+      ctx.lineTo(565, yEnd);
+      ctx.stroke();
+    }
+
+    // Активный выделенный луч, плавно меняющий цвет радуги
+    drawGlowBeam(274, midY, 565, beamY, activeColor, 6.5, 22, 1);
+    drawPhotons(276, midY, 562, beamY, activeColor, t, 1.25, 8);
+
+    // Оптический светофильтр Игрока 2
+    const fy = 42 + ((visB - 400) / 300) * 204;
+    const filterCol = wlColor(visB, 1);
+    ctx.save();
+    ctx.fillStyle = wlColor(visB, 0.35);
+    ctx.strokeStyle = filterCol;
+    ctx.lineWidth = 2.5;
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = filterCol;
+    ctx.beginPath();
+    ctx.roundRect(562, fy - 26, 16, 52, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Прохождение луча через фильтр к детектору
+    const diff = Math.abs(visA - visB);
+    if (diff <= 18) {
+      const passAlpha = Math.max(0.25, 1 - diff / 20);
+      drawGlowBeam(578, fy, 755, cy, activeColor, 5.5, 20, passAlpha);
+      drawPhotons(580, fy, 750, cy, activeColor, t, 1.3, 5);
+    }
+
+    // Фотодетектор
+    ctx.save();
+    ctx.fillStyle = solved ? activeColor : "#1b2840";
+    ctx.strokeStyle = solved ? "#ffffff" : "#4b6085";
+    ctx.lineWidth = 2.5;
+    if (solved) {
+      ctx.shadowBlur = 26;
+      ctx.shadowColor = activeColor;
+    }
+    ctx.beginPath();
+    ctx.arc(755, cy, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+  } else if (lvl === 1) {
+    // --- УРОВЕНЬ 2: ПОЛЯРИЗАЦИЯ ---
+    const r1 = visA * Math.PI / 180;
+    const r2 = visB * Math.PI / 180;
+    const I = Math.pow(Math.cos(r1 - r2), 2);
+
+    // Неполяризованный луч (с поперечными колебаниями)
+    drawGlowBeam(45, cy, 250, cy, "#fbbf24", 5.5, 14, 0.9);
+    for (let x = 70; x < 235; x += 26) {
+      const amp = Math.sin(x * 0.08 - t * 1.4) * 14;
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, cy - amp);
+      ctx.lineTo(x, cy + amp);
+      ctx.stroke();
+    }
+
+    // Поляризатор 1
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(250, cy, 16, 76, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    drawGlowBeam(250 - Math.cos(r1) * 56, cy - Math.sin(r1) * 56, 250 + Math.cos(r1) * 56, cy + Math.sin(r1) * 56, "#73e3ed", 3.5, 12, 1);
+    ctx.restore();
+
+    // Линейно-поляризованный свет между поляроидами
+    drawGlowBeam(250, cy, 505, cy, "#38bdf8", 5, 14, 0.78);
+    drawPhotons(255, cy, 500, cy, "#73e3ed", t, 1.1, 6);
+
+    // Анализатор 2
+    ctx.save();
+    ctx.strokeStyle = "#c084fc";
+    ctx.fillStyle = "rgba(192, 132, 252, 0.12)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(505, cy, 16, 76, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    drawGlowBeam(505 - Math.cos(r2) * 56, cy - Math.sin(r2) * 56, 505 + Math.cos(r2) * 56, cy + Math.sin(r2) * 56, "#e879f9", 3.5, 12, 1);
+    ctx.restore();
+
+    // Выходной пучок с плавной интенсивностью
+    const outCol = solved ? "#d9ff65" : "#22c55e";
+    const visI = Math.max(0.08, I);
+    drawGlowBeam(505, cy, 755, cy, outCol, 4 + I * 9, 8 + I * 22, visI);
+    if (I > 0.12) drawPhotons(510, cy, 750, cy, outCol, t, 1.1, Math.max(2, Math.round(I * 7)));
+
+  } else if (lvl === 2) {
+    // --- УРОВЕНЬ 3: ИНТЕРФЕРЕНЦИЯ ---
+    const p1 = visA * Math.PI / 180;
+    const p2 = visB * Math.PI / 180;
+    const wave = (x0, x1, yc, f) => {
+      ctx.beginPath();
+      for (let x = x0; x <= x1; x += 2) {
+        const y = yc + f(x);
+        x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+
+    ctx.save();
+    ctx.lineCap = "round";
+    // Волна А
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#38bdf8";
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#38bdf8";
+    wave(32, 365, 72, x => Math.sin(x * 0.055 - t * 1.3 + p1) * 28);
+
+    // Волна Б
+    ctx.strokeStyle = "#c084fc";
+    ctx.shadowColor = "#c084fc";
+    wave(32, 365, 218, x => Math.sin(x * 0.055 - t * 1.3 + p2) * 28);
+
+    // Оптический сумматор
+    ctx.strokeStyle = "#475569";
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(385, 36); ctx.lineTo(385, 254); ctx.stroke();
+
+    // Результирующая волна
+    const resCol = solved ? "#d9ff65" : "#fbbf24";
+    ctx.strokeStyle = resCol;
+    ctx.lineWidth = 4.5;
+    ctx.shadowBlur = solved ? 22 : 12;
+    ctx.shadowColor = resCol;
+    wave(405, 785, cy, x => Math.sin(x * 0.055 - t * 1.3 + p1) * 28 + Math.sin(x * 0.055 - t * 1.3 + p2) * 28);
+    ctx.restore();
+
+  } else if (lvl === 3) {
+    // --- УРОВЕНЬ 4: ДИФРАКЦИЯ ---
+    const K = 1.35;
+    // Плавное изменение оттенка лазера при перестройке периода для наглядности
+    const wlVis = 615 + ((visA - 3) / 7) * 80;
+    const beamCol = wlColor(wlVis, 1);
+
+    drawGlowBeam(38, cy, 225, cy, beamCol, 5, 16, 1);
+    drawPhotons(42, cy, 222, cy, beamCol, t, 1.2, 6);
+
+    // Дифракционная решётка
+    const period = visA * 10.5;
+    for (let y = cy - 122; y < cy + 122; y += period) {
+      const y1 = Math.max(cy - 122, y);
+      const y2 = Math.min(cy + 122, y + period * 0.68);
+      if (y2 > y1) drawGlowBeam(225, y1, 225, y2, "#73e3ed", 4, 8, 0.9);
+    }
+
+    const off = SCREEN_L * Math.tan(Math.asin(L_FIRST / visA)) * K;
+    // Нулевой максимум (центр)
+    drawGlowBeam(225, cy, 735, cy, beamCol, 3.5, 10, 0.42);
+    // Максимумы +1 и -1 порядка
+    drawGlowBeam(225, cy, 735, cy + off, beamCol, 5, 18, 0.98);
+    drawGlowBeam(225, cy, 735, cy - off, beamCol, 5, 18, 0.98);
+    drawPhotons(228, cy, 732, cy + off, beamCol, t, 1.2, 7);
+    drawPhotons(228, cy, 732, cy - off, beamCol, t, 1.2, 7);
+
+    // Экран со шкалой
+    ctx.strokeStyle = "#4b6085";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(736, 12); ctx.lineTo(736, H - 12); ctx.stroke();
+    for (let mm = 10; mm <= 90; mm += 10) {
+      ctx.beginPath();
+      ctx.moveTo(736, cy + mm * K);
+      ctx.lineTo(745, cy + mm * K);
+      ctx.stroke();
+    }
+
+    // Детектор Игрока 2
+    ctx.save();
+    ctx.fillStyle = solved ? "#d9ff65" : "#c084fc";
+    if (solved) {
+      ctx.shadowBlur = 20;
+      ctx.shadowColor = "#d9ff65";
+    }
+    ctx.beginPath();
+    ctx.roundRect(725, cy + visB * K - 18, 24, 36, 6);
+    ctx.fill();
+    ctx.restore();
+
+  } else if (lvl === 4) {
+    // --- УРОВЕНЬ 5: ПРОСВЕТЛЕНИЕ ОПТИКИ И КАНАЛ СВЯЗИ ---
+    const beamCol = wlColor(visB, 1);
+    const idealH = visB / (4 * 1.38);
+    const mismatch = Math.min(1, Math.abs(visA - idealH) / 38); // 0 = идеальное гашение блика, 1 = сильный блик
+
+    // Падающий лазерный пучок выбранной длины волны
+    drawGlowBeam(40, cy, 340, cy, beamCol, 6, 18, 1);
+    drawPhotons(45, cy, 335, cy, beamCol, t, 1.25, 7);
+
+    // Стеклянная линза + тонкая просветляющая плёнка
+    ctx.save();
+    // Основное стекло
+    ctx.fillStyle = "rgba(148, 197, 255, 0.16)";
+    ctx.strokeStyle = "#60a5fa";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(352, 46, 46, 198, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    // Просветляющий слой (толщина визуально меняется от ползунка h)
+    const coatW = 4 + ((visA - 60) / 90) * 10;
+    ctx.fillStyle = wlColor(visB, 0.38);
+    ctx.strokeStyle = beamCol;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(348 - coatW, 52, coatW, 186);
+    ctx.strokeRect(348 - coatW, 52, coatW, 186);
+    ctx.restore();
+
+    // Паразитный отражённый блик вверх-влево (исчезает при правильной толщине плёнки)
+    if (mismatch > 0.04) {
+      drawGlowBeam(344, cy, 180, 34, beamCol, 2 + mismatch * 4.5, 14, mismatch * 0.85);
+    }
+
+    // Прошедший полезный сигнал в оптоволоконный приёмник
+    const passStrength = 1 - mismatch * 0.72;
+    drawGlowBeam(398, cy, 745, cy, beamCol, 3 + passStrength * 4.5, 10 + passStrength * 16, passStrength);
+    drawPhotons(402, cy, 740, cy, beamCol, t, 1.35, Math.max(2, Math.round(passStrength * 8)));
+
+    // Приёмник канала
+    ctx.save();
+    ctx.fillStyle = solved ? beamCol : "#1b2840";
+    ctx.strokeStyle = solved ? "#ffffff" : "#4b6085";
+    ctx.lineWidth = 2.5;
+    if (solved) {
+      ctx.shadowBlur = 24;
+      ctx.shadowColor = beamCol;
+    }
+    ctx.beginPath();
+    ctx.roundRect(745, cy - 26, 26, 52, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
